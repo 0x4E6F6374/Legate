@@ -33,7 +33,7 @@ import org.slf4j.Logger;
         id = "legate",
         name = "Legate",
         version = "0.1.0-SNAPSHOT",
-        description = "Forge 1.13–1.20.1 modern forwarding bridge for Velocity, Velocity-CTD, and v4."
+        description = "Forge 1.13-1.20.1 modern forwarding bridge for Velocity, Velocity-CTD, and v4."
 )
 public final class LegatePlugin implements SessionBridge {
     private final ProxyServer server;
@@ -56,6 +56,8 @@ public final class LegatePlugin implements SessionBridge {
     public void onProxyInitialize(ProxyInitializeEvent event) {
         reloadConfig();
         this.adapter = AdapterBootstrap.selectAndInitialize(server, logger);
+        boolean hooksInstalled = adapter.installChannelHooks(server, this);
+        logger.info("Netty handshake initializer hooks: {}", hooksInstalled ? "installed" : "unavailable");
         this.compat = PluginCompatDetector.detect(server);
         if (!compat.detectedNames().isEmpty()) {
             logger.info("Detected coexisting proxy plugins: {}", compat.summary());

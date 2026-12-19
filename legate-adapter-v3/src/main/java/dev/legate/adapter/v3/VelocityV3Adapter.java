@@ -45,6 +45,13 @@ public class VelocityV3Adapter implements PlatformAdapter {
         return capabilities.supportsModernForge();
     }
 
+    @Override
+    public boolean installChannelHooks(ProxyServer server, SessionBridge bridge) {
+        boolean installed = internals.installChannelHooks(server, bridge);
+        this.capabilities = internals.probe(null);
+        return installed;
+    }
+
     protected PlatformFlavor resolveFlavor(ProxyServer server) {
         return VersionProbeV3.detect(server);
     }

@@ -20,6 +20,10 @@ public interface PlatformAdapter {
 
     boolean initialize(ProxyServer server);
 
+    default boolean installChannelHooks(ProxyServer server, SessionBridge bridge) {
+        return false;
+    }
+
     Optional<String> readHandshakeAddress(InboundConnection connection);
 
     boolean rewriteHandshakeAddress(InboundConnection connection, String newAddress);

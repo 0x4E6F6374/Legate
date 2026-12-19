@@ -1,0 +1,84 @@
+name: Bug 报告
+description: 报告 Legate 在连接、转发、跨服或命令方面的异常
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈问题！请先开启 `debug = true`（或执行 `/legate debug on`）复现问题，并提供尽可能完整的代理端与后端日志。
+
+  - type: input
+    id: legate-version
+    attributes:
+      label: Legate 版本
+      placeholder: 例如 v0.1.0 / commit hash
+    validations:
+      required: true
+
+  - type: input
+    id: proxy-version
+    attributes:
+      label: Velocity / Velocity-CTD 版本
+      placeholder: 例如 Velocity-CTD 4.4.2-SNAPSHOT / Velocity 3.4.0
+    validations:
+      required: true
+
+  - type: input
+    id: forge-version
+    attributes:
+      label: 客户端与后端 Minecraft / Forge 版本
+      placeholder: 例如 Forge 1.20.1 (FML3) / Forge 1.16.5 (FML2)
+    validations:
+      required: true
+
+  - type: input
+    id: java-os
+    attributes:
+      label: Java 版本与操作系统
+      placeholder: 例如 Java 17.0.12 / Windows Server 2022 或 Linux
+    validations:
+      required: false
+
+  - type: input
+    id: other-plugins
+    attributes:
+      label: 相关共存插件 / 后端转发模组
+      placeholder: 例如 PacketEvents, Geyser, ViaVersion, ProxyCompatibleForge, Arclight 等
+    validations:
+      required: false
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期行为
+      placeholder: 描述你期望发生的正常行为
+    validations:
+      required: true
+
+  - type: textarea
+    id: proxy-logs
+    attributes:
+      label: 代理端日志（含 /legate debug on 与 /legate status 输出）
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: backend-logs
+    attributes:
+      label: 后端 Forge 控制台日志
+      render: text
+    validations:
+      required: false

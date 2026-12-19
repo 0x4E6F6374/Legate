@@ -1,0 +1,35 @@
+name: 功能建议
+description: 为 Legate 提出新特性、兼容性适配或改进建议
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 想要解决的问题或使用场景
+      placeholder: 请描述目前遇到什么限制，或希望在什么场景下使用此功能
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: 期望方案
+      placeholder: 描述你期望的功能行为、配置项或命令交互方式
+    validations:
+      required: true
+
+  - type: input
+    id: target-env
+    attributes:
+      label: 涉及的 Velocity / Forge 版本
+      placeholder: 例如 Velocity-CTD 4.x / Forge 1.16.5–1.20.1
+    validations:
+      required: false
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 补充说明或替代方案
+    validations:
+      required: false

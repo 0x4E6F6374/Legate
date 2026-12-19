@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Releases 下载页面
+    url: https://github.com/0x4E6F6374/Legate/releases
+    about: 前往 GitHub Releases 获取最新构建产物
+  - name: 贡献指南
+    url: https://github.com/0x4E6F6374/Legate/blob/main/CONTRIBUTING.md
+    about: 提交 PR 前请先阅读本地构建与代码规范说明

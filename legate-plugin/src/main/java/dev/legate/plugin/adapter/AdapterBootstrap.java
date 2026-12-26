@@ -24,10 +24,13 @@ public final class AdapterBootstrap {
             ok = adapter.initialize(server);
         } else if (V4Detector.isVelocityV4(server)) {
             VelocityV3Adapter reflectiveV4 = new VelocityV3Adapter();
-            if (reflectiveV4.initialize(server)) {
+            boolean initialized = reflectiveV4.initialize(server);
+            if (initialized || reflectiveV4.capabilities().canInjectClientPipeline()) {
                 adapter = reflectiveV4;
-                ok = true;
+                ok = initialized;
             } else {
+                logger.warn("VelocityV3Adapter probe failed on Velocity 4.x ({}); falling back to VelocityV4Adapter.",
+                        reflectiveV4.capabilities());
                 adapter = new VelocityV4Adapter();
                 ok = adapter.initialize(server);
             }

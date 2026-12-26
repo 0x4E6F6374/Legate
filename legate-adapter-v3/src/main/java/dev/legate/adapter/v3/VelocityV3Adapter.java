@@ -140,7 +140,7 @@ public class VelocityV3Adapter implements PlatformAdapter {
         ProxyVersion ver = server.getVersion();
         List<String> notes = new ArrayList<>();
         if (!capabilities.supportsModernForge()) {
-            notes.add("Missing core handshake/pipeline reflection hooks; check Velocity build compatibility.");
+            notes.add("Missing core reflection hooks: " + internals.missingProbesSummary());
         }
         if (!capabilities.canRewriteHandshakeAddress()) {
             notes.add("Handshake serverAddress rewrite hook unavailable; read-only marker detection active.");

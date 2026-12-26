@@ -124,10 +124,25 @@ public final class VelocityInternals {
         }
         if (handshakePacketClass != null) {
             handshakeGetServerAddress = findNoArgMethod(handshakePacketClass, "getServerAddress");
+            if (handshakeGetServerAddress == null) {
+                handshakeGetServerAddress = findNoArgMethod(handshakePacketClass, "serverAddress");
+            }
             handshakeSetServerAddress = findOneArgMethod(handshakePacketClass, "setServerAddress", String.class);
             handshakeServerAddressField = findField(handshakePacketClass, "serverAddress");
             canRewriteHandshake = handshakeSetServerAddress != null || handshakeServerAddressField != null;
         }
+    }
+
+    public String missingProbesSummary() {
+        StringBuilder sb = new StringBuilder();
+        if (playerGetConnection == null) sb.append("ConnectedPlayer.getConnection, ");
+        if (serverConnGetConnection == null) sb.append("VelocityServerConnection.getConnection, ");
+        if (mcConnGetChannel == null) sb.append("MinecraftConnection.getChannel, ");
+        if (mcConnGetAssociation == null) sb.append("MinecraftConnection.getAssociation, ");
+        if (inboundGetHandshake == null) sb.append("InitialInboundConnection.getHandshake, ");
+        if (handshakeGetServerAddress == null) sb.append("HandshakePacket.getServerAddress, ");
+        if (sb.length() == 0) return "none";
+        return sb.substring(0, sb.length() - 2);
     }
 
     public synchronized boolean installChannelHooks(ProxyServer server, SessionBridge bridge) {

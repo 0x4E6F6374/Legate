@@ -18,15 +18,24 @@ public final class AdapterBootstrap {
 
     public static PlatformAdapter selectAndInitialize(ProxyServer server, Logger logger) {
         PlatformAdapter adapter;
+        boolean ok;
         if (CtdDetector.isVelocityCtd(server)) {
             adapter = new VelocityCtdAdapter();
+            ok = adapter.initialize(server);
         } else if (V4Detector.isVelocityV4(server)) {
-            adapter = new VelocityV4Adapter();
+            VelocityV3Adapter reflectiveV4 = new VelocityV3Adapter();
+            if (reflectiveV4.initialize(server)) {
+                adapter = reflectiveV4;
+                ok = true;
+            } else {
+                adapter = new VelocityV4Adapter();
+                ok = adapter.initialize(server);
+            }
         } else {
             adapter = new VelocityV3Adapter();
+            ok = adapter.initialize(server);
         }
 
-        boolean ok = adapter.initialize(server);
         logger.info("Initialized platform adapter: {} ({}) [modernForge={}, seamlessSwitch={}]",
                 adapter.flavor().displayName(),
                 adapter.getClass().getSimpleName(),

@@ -19,6 +19,9 @@ public final class VersionProbeV3 {
             return PlatformFlavor.UNKNOWN_FALLBACK;
         }
         String trimmed = version.trim();
+        if (trimmed.startsWith("4.") || trimmed.equals("4")) {
+            return PlatformFlavor.VELOCITY_4;
+        }
         if (trimmed.startsWith("3.5")) {
             return PlatformFlavor.VELOCITY_3_5;
         }

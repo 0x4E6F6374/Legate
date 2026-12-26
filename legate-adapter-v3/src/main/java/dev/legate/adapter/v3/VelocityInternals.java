@@ -546,6 +546,8 @@ public final class VelocityInternals {
                                     parsed.fmlVersion(), data.protocolVersion(), parsed.cleanHost());
                         } else {
                             ctx.channel().attr(FML_VERSION_KEY).set(FmlVersion.NONE);
+                            bridge.debug("Inbound non-Forge handshake (protocol={}, host={})",
+                                    data.protocolVersion(), parsed.cleanHost());
                             ctx.pipeline().remove(this);
                         }
                     }
@@ -610,6 +612,11 @@ public final class VelocityInternals {
                             ctx.pipeline().remove(this);
                             return;
                         }
+                        bridge.debug("Backend handshake already carries {} (host={})",
+                                clientFml, FmlMarkerCodec.parse(data.serverAddress()).cleanHost());
+                    } else {
+                        bridge.debug("Skipped backend handshake rewrite: clientFml=NONE (host={})",
+                                FmlMarkerCodec.parse(data.serverAddress()).cleanHost());
                     }
                     ctx.pipeline().remove(this);
                 }

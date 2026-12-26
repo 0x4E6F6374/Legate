@@ -153,17 +153,14 @@ public final class VelocityInternals {
             return false;
         }
         try {
-            Method getCm = findNoArgMethod(server.getClass(), "getConnectionManager");
-            if (getCm == null) {
-                return false;
-            }
-            Object cm = getCm.invoke(server);
+            Object cm = getConnectionManager(server);
             if (cm == null) {
+                bridge.debug("Channel hook install failed: ConnectionManager not found on {}", server.getClass().getName());
                 return false;
             }
 
-            boolean clientOk = wrapInitializerHolder(cm, "getServerChannelInitializer",
-                    delegate -> new ChannelInitializer<>() {
+            boolean clientOk = wrapInitializerHolder(cm, "getServerChannelInitializer", "serverChannelInitializer",
+                    bridge, delegate -> new ChannelInitializer<>() {
                         @Override
                         protected void initChannel(Channel ch) throws Exception {
                             invokeInitChannel(delegate, ch);
@@ -179,8 +176,8 @@ public final class VelocityInternals {
                         }
                     });
 
-            boolean backendOk = wrapInitializerHolder(cm, "getBackendChannelInitializer",
-                    delegate -> new ChannelInitializer<>() {
+            boolean backendOk = wrapInitializerHolder(cm, "getBackendChannelInitializer", "backendChannelInitializer",
+                    bridge, delegate -> new ChannelInitializer<>() {
                         @Override
                         protected void initChannel(Channel ch) throws Exception {
                             invokeInitChannel(delegate, ch);
@@ -202,6 +199,21 @@ public final class VelocityInternals {
             bridge.debug("Failed to install Velocity channel initializer hooks: {}", e.getMessage());
             return false;
         }
+    }
+
+    private static Object getConnectionManager(ProxyServer server) throws ReflectiveOperationException {
+        Method getCm = findNoArgMethod(server.getClass(), "getConnectionManager");
+        if (getCm != null) {
+            Object cm = getCm.invoke(server);
+            if (cm != null) {
+                return cm;
+            }
+        }
+        Field cmField = findField(server.getClass(), "cm");
+        if (cmField != null) {
+            return cmField.get(server);
+        }
+        return null;
     }
 
     private static void addBeforeDecoder(ChannelPipeline pipeline, String name, ChannelHandler handler) {
@@ -305,27 +317,62 @@ public final class VelocityInternals {
     }
 
     @SuppressWarnings("unchecked")
-    private boolean wrapInitializerHolder(Object cm, String holderGetterName, InitializerWrapper wrapper)
-            throws ReflectiveOperationException {
+    private boolean wrapInitializerHolder(
+            Object cm,
+            String holderGetterName,
+            String holderFieldName,
+            SessionBridge bridge,
+            InitializerWrapper wrapper
+    ) throws ReflectiveOperationException {
+        Object holder = null;
         Method getHolder = findNoArgMethod(cm.getClass(), holderGetterName);
-        if (getHolder == null) {
-            return false;
+        if (getHolder != null) {
+            holder = getHolder.invoke(cm);
         }
-        Object holder = getHolder.invoke(cm);
         if (holder == null) {
+            Field field = findField(cm.getClass(), holderFieldName);
+            if (field != null) {
+                holder = field.get(cm);
+            }
+        }
+        if (holder == null) {
+            bridge.debug("Channel hook install failed: {} / {} not found on {}",
+                    holderGetterName, holderFieldName, cm.getClass().getName());
             return false;
         }
         Method getMethod = findNoArgMethod(holder.getClass(), "get");
-        Method setMethod = findOneArgMethod(holder.getClass(), "set", ChannelInitializer.class);
-        if (getMethod == null || setMethod == null) {
-            return false;
+        ChannelInitializer<Channel> original = null;
+        if (getMethod != null) {
+            Object val = getMethod.invoke(holder);
+            if (val instanceof ChannelInitializer<?>) {
+                original = (ChannelInitializer<Channel>) val;
+            }
         }
-        ChannelInitializer<Channel> original = (ChannelInitializer<Channel>) getMethod.invoke(holder);
+        Field initField = findField(holder.getClass(), "initializer");
+        if (original == null && initField != null) {
+            Object val = initField.get(holder);
+            if (val instanceof ChannelInitializer<?>) {
+                original = (ChannelInitializer<Channel>) val;
+            }
+        }
         if (original == null) {
+            bridge.debug("Channel hook install failed: could not read ChannelInitializer from {}",
+                    holder.getClass().getName());
             return false;
         }
-        setMethod.invoke(holder, wrapper.wrap(original));
-        return true;
+        ChannelInitializer<Channel> wrapped = wrapper.wrap(original);
+        Method setMethod = findOneArgMethod(holder.getClass(), "set", ChannelInitializer.class);
+        if (setMethod != null) {
+            setMethod.invoke(holder, wrapped);
+            return true;
+        }
+        if (initField != null) {
+            initField.set(holder, wrapped);
+            return true;
+        }
+        bridge.debug("Channel hook install failed: could not replace ChannelInitializer on {}",
+                holder.getClass().getName());
+        return false;
     }
 
     private static void invokeInitChannel(ChannelInitializer<Channel> delegate, Channel ch) throws Exception {

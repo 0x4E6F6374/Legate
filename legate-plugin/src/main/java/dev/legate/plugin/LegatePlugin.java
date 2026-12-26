@@ -32,7 +32,7 @@ import org.slf4j.Logger;
 @Plugin(
         id = "legate",
         name = "Legate",
-        version = "0.1.2",
+        version = "0.1.3",
         description = "Forge 1.13-1.20.1 modern forwarding bridge for Velocity, Velocity-CTD, and v4."
 )
 public final class LegatePlugin implements SessionBridge {
